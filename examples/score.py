@@ -112,7 +112,8 @@ def outline_f1(info: dict, folder: Path, labels: dict) -> dict:
             for f in features(folder / g["truth"])
         ]
         rows = lab.labeled(labels[g["name"]], info["classes"])
-        drawn = [transform(to_m, x) for x in rows["geometry"] if x.geom_type != "Point"]
+        outlines = rows.loc[rows["label"].isin(info["scored"]), "geometry"]
+        drawn = [transform(to_m, x) for x in outlines if x.geom_type != "Point"]
         tree = shapely.STRtree(ref)
         free = set(range(len(ref)))
         for d in drawn:

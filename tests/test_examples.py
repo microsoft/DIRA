@@ -753,3 +753,33 @@ def test_the_uncertainty_sampler_picks_unsure_open_places_apart(synthetic_run):
     gaps = np.hypot(*(xy[:, None] - xy[None]).transpose(2, 0, 1))[np.triu_indices(10, 1)]
     assert gaps.min() >= 14 * ctx.unit_m
     assert not set(at) & set(ctx.labels["row"])
+
+
+def test_outline_score_counts_only_scored_polygons(tmp_path):
+    import json
+
+    from shapely.geometry import box, mapping
+
+    from examples.score import outline_f1
+    from tests.fixtures.rasters import write
+
+    write(tmp_path / "tile.tif", np.ones((3, 32, 32), dtype=np.uint8))
+    roofs = [box(-76.15, 38.84, -76.1499, 38.8401), box(-76.1498, 38.84, -76.1497, 38.8401)]
+    truth = {
+        "type": "FeatureCollection",
+        "features": [{"type": "Feature", "geometry": mapping(g), "properties": {}} for g in roofs],
+    }
+    (tmp_path / "truth.geojson").write_text(json.dumps(truth), encoding="utf-8")
+    info = {
+        "classes": ["not building", "building"],
+        "scored": ["building"],
+        "groups": [{"name": "tile", "imagery": ["tile.tif"], "truth": "truth.geojson"}],
+    }
+    rows = label_rows([(-76.15, 38.84), (-76.1498, 38.84)], [1, 0], info["classes"])
+    rows["geometry"] = roofs
+    assert outline_f1(info, tmp_path, {"tile": rows}) == {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "f1_iou50": 0.667,
+    }
