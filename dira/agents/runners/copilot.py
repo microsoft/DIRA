@@ -28,7 +28,8 @@ TOKEN_ENV = ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")
 
 class CopilotRunner(Runner):
     name = "copilot"
-    exe = "copilot"
+    exe = "copilot.exe" if os.name == "nt" else "copilot"
+
     default_model = "gpt-6-astra"
     prefix = f"{MCP_NAME}-"
 
@@ -39,7 +40,7 @@ class CopilotRunner(Runner):
         run = job.run_dir
         # the prompt goes on stdin: no command line limit (32K characters on Windows); `-p` would
         # make the CLI ignore stdin
-        cmd = ["copilot"]
+        cmd = [self.exe]
         if model:
             cmd += ["--model", model]
         cmd += ["--reasoning-effort", effort_level(effort)]
