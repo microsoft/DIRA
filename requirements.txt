@@ -74,7 +74,7 @@ pandas==3.0.5
     # via dira-mcp
 pillow==13.0.0
     # via dira-mcp
-pyarrow==25.0.1
+pyarrow==26.0.1
     # via dira-mcp
 pycparser==3.0 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
